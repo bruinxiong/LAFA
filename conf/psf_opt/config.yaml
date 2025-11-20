@@ -1,0 +1,117 @@
+defaults:  
+  - _self_
+
+
+hydra:
+  run:
+    dir: ${exp_basedir}/${now:%Y-%m-%d}/${output_dir}
+  # callbacks:
+  #   save_job_info:
+  #     _target_: hydra.experimental.callbacks.PickleJobInfoCallback
+
+
+project: psf_opt
+exp_group: null
+exp_name: exp
+exp_desc: null
+
+
+exp_basedir: ./experiments/psf_opt
+timestamp: ${now:%H-%M}
+output_dir: ${exp_name}_${timestamp}
+resume_from: null
+
+
+prop_cfg:
+  nx: 2500
+  ny: ${.nx}
+  dx: 4.0e-06
+  dy: ${.dx}
+  wvl: 550.0e-9
+  f_number: 8
+  # zi: 0.05
+  zo: .inf
+  theta: 0.0
+  phi: 0.0
+  upsample_ratio: 1
+  downsample_ratio: 1
+  pad_factor: 1
+  aperture_type: circular
+  keep_padding: false
+  polarized: false
+
+
+prop_cfg_eval:
+  upsample_ratio: ${prop_cfg.upsample_ratio}
+  pad_factor: ${prop_cfg.pad_factor}
+
+
+doe_cfg:
+  wvl_nominal: 550.0e-9
+  repr: phase   # phase, grayvalue
+  repr_model: free_2d
+  num_params: 8
+  depth_levels: 1000
+  upsample_method: nearest # nearest, bilinear, neural
+  downsample_ratio: 1
+  modulation_range_pi: 2         # 2 pi
+  neural_litho:
+    kernel_sizes: [3, 3, 3]
+    features: [100, 100, 100]
+    # features: [100, 100]
+    ckpt_dir: null
+    unit: 1e-6
+    pixel_size: 1e-6   # raw pixel size of design file
+  contrast_curve: datasets/neural_litho/ncc_calibrated_2pi.csv
+
+opt_cfg:
+  lr: 1.0e-1
+  end_lr: 1.0e-4
+  weight_decay: 1.0e-4
+  schedule: cosine
+  num_iters: 10000
+  randomize_interval: 500
+  randomize_start_iters: 1000
+  target_psf_std: 1.0
+  theta:
+    min: 0
+    max: 0
+    # max: 0.1745
+    num_samples: 1
+    std: 0
+  phi:
+    min: 0
+    max: 0
+    num_samples: ${opt_cfg.theta.num_samples}
+  zo:
+    min: 20
+    max: 20
+    num_samples: 1
+  f_number:
+    min: ${prop_cfg.f_number}
+    max: ${prop_cfg.f_number}
+    num_samples: 1
+  wvl:
+    min: 400.0e-9
+    max: 700.0e-9
+    num_samples: 1
+  loss_weight:
+    psf: 1.0
+    consistency: 10.0
+    focus: 1.0
+    energy: 0
+    tv: 0
+
+
+log_cfg:
+  interval: 10
+  no_wandb: false
+  ckpt_interval: 500
+  ckpt_max_to_keep: 10
+  wandb_id: null
+  wandb_dir: ${exp_basedir}/${now:%Y-%m-%d}/${output_dir}
+  ckpt_dir: ${exp_basedir}/${now:%Y-%m-%d}/${output_dir}/ckpt
+
+
+seed: 1111
+seed_eval: 123123
