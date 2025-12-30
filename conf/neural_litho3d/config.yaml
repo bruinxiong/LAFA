@@ -1,0 +1,52 @@
+defaults:  
+  - _self_
+
+
+hydra:
+  run:
+    dir: ${exp_basedir}/${now:%Y-%m-%d}/${output_dir}
+  # callbacks:
+  #   save_job_info:
+  #     _target_: hydra.experimental.callbacks.PickleJobInfoCallback
+
+
+project: neural_litho3d
+exp_group: null
+exp_name: exp
+exp_desc: null
+
+
+exp_basedir: ./experiments/neural_litho3d
+timestamp: ${now:%H-%M}
+output_dir: ${exp_name}_${timestamp}
+resume_from: null
+
+
+model_cfg:
+  kernel_sizes: [3, 3, 3]
+  features: [100, 100, 100]
+  resample_method: linear
+  scale_factor: 5
+  
+
+opt_cfg:
+  lr: 1.0e-3
+  end_lr: 0
+  weight_decay: 1.0e-4
+  num_iters: 3000
+  batch_size: 20
+  data_aug: true
+  merge_eval: false
+
+
+log_cfg:
+  interval: 10
+  no_wandb: true
+  ckpt_interval: 500
+  ckpt_max_to_keep: 1
+  wandb_id: null
+  wandb_dir: ${exp_basedir}/${now:%Y-%m-%d}/${output_dir}
+  ckpt_dir: ${exp_basedir}/${now:%Y-%m-%d}/${output_dir}/ckpt
+
+
+seed: 555

@@ -1,0 +1,125 @@
+defaults:  
+  - _self_
+
+
+hydra:
+  run:
+    dir: ${exp_basedir}/${now:%Y-%m-%d}/${output_dir}
+  # callbacks:
+  #   save_job_info:
+  #     _target_: hydra.experimental.callbacks.PickleJobInfoCallback
+
+
+project: holo2d
+exp_group: null
+exp_name: exp
+exp_desc: null
+
+
+exp_basedir: ./experiments/holo2d
+timestamp: ${now:%H-%M}
+output_dir: ${exp_name}_${timestamp}
+resume_from: null
+
+
+prop_cfg:
+  nx: 1800
+  ny: ${.nx}
+  dx: 2.0e-06
+  dy: ${.dx}
+  # wvl: 517.0e-9
+  wvl: 520.6e-9
+  # wvl: [512.0e-9, 517.0e-9, 522.0e-9]
+  f_number: 2.8
+  zo: .inf
+  theta: 0.0
+  phi: 0.0
+  upsample_ratio: 1
+  downsample_ratio: 1
+  pad_factor: 1
+  aperture_type: rectangular
+  keep_padding: false
+  polarized: false
+
+
+prop_cfg_eval:
+  upsample_ratio: ${prop_cfg.upsample_ratio}
+  pad_factor: ${prop_cfg.pad_factor}
+
+
+doe_cfg:
+  # wvl_nominal: 517.0e-9
+  wvl_nominal: 550.0e-9
+  repr: phase   # phase, grayvalue
+  repr_model: free_2d
+  depth_levels: 1000
+  upsample_method: nearest # nearest, bilinear, neural
+  max_drift: 0.0e-9
+  modulation_range_pi: 2         # 2 pi
+  neural_litho:
+    kernel_sizes: [3, 3, 3]
+    features: [100, 100, 100]
+    # features: [100, 100]
+    ckpt_dir: null
+    unit: 1e-6
+    pixel_size: 1e-6   # raw pixel size of design file
+  contrast_curve: datasets/neural_litho/ncc_calibrated_2pi.csv
+
+
+opt_cfg:
+  # target_path: datasets/test_samples/03.png
+  target_type: image  # image, array
+  target_path: datasets/DIV2K/test/0801.png
+  init: random # random / constant
+  lr: 1.0e-1
+  end_lr: 0
+  weight_decay: 1.0e-4
+  schedule: cosine
+  num_iters: 3000
+  randomize_interval: 500
+  randomize_start_iters: 5000
+  theta:
+    min: 0
+    max: 0
+    num_samples: 1
+  phi:
+    min: 0
+    max: 0
+    num_samples: 1
+  zo: null
+    # min: ${prop_cfg.zo}
+    # max: ${prop_cfg.zo}
+    # num_samples: 1
+  f_number:
+    min: ${prop_cfg.f_number}
+    max: ${prop_cfg.f_number}
+    num_samples: 1
+  wvl:
+    min: 519.1e-9
+    max: 521.6e-9
+    intensity_sum: false
+    num_samples: 3
+    laser_profile:
+      # path: datasets/Spectrum/Illuminant/laser_pl201_spectrum.csv
+      path: datasets/Spectrum/Illuminant/laser_LP520-SF15.csv
+      intensity_threadhold: 0.1
+      intensity_ratio_std: 0.03
+      wvl_std: 6.0e-11
+      interp_type: nearest
+  loss_weight:
+    mse: 1.0
+    energy: 0
+
+
+log_cfg:
+  interval: 50
+  no_wandb: false
+  ckpt_interval: 300
+  ckpt_max_to_keep: 1
+  wandb_id: null
+  wandb_dir: ${exp_basedir}/${now:%Y-%m-%d}/${output_dir}
+  ckpt_dir: ${exp_basedir}/${now:%Y-%m-%d}/${output_dir}/ckpt
+
+
+seed: 555
+seed_eval: 123123
